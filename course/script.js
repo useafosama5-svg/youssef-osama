@@ -304,6 +304,66 @@
   })();
 })();
 
+/* ---------- Source tracking (no external analytics) ----------
+   Captures UTM params / external referrer and appends a short source
+   line to every WhatsApp message, so Youssef sees where each lead
+   came from. Also exposes data-* attributes for future analytics. */
+(function () {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    function clean(v) {
+      return (v || "").toString().trim().slice(0, 60).replace(/[^\p{L}\p{N}._\- ]/gu, "");
+    }
+    var source = clean(params.get("utm_source"));
+    var medium = clean(params.get("utm_medium"));
+    var campaign = clean(params.get("utm_campaign"));
+    var referrerHost = "";
+    if (document.referrer) {
+      try {
+        var refUrl = new URL(document.referrer);
+        if (refUrl.hostname && refUrl.hostname !== window.location.hostname) {
+          referrerHost = clean(refUrl.hostname.replace(/^www\./, ""));
+        }
+      } catch (e) { /* ignore malformed referrer */ }
+    }
+    var label = source || referrerHost;
+    if (label && campaign) label += " / " + campaign;
+    if (!label) return;
+
+    document.documentElement.dataset.trafficSource = source || referrerHost;
+    if (medium) document.documentElement.dataset.trafficMedium = medium;
+    if (campaign) document.documentElement.dataset.trafficCampaign = campaign;
+
+    document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+      try {
+        var url = new URL(a.href);
+        var text = url.searchParams.get("text") || "";
+        if (text.indexOf("(المصدر:") === -1) {
+          url.searchParams.set("text", text + "\n(المصدر: " + label + ")");
+          a.href = url.toString();
+        }
+        a.dataset.source = source || referrerHost;
+        if (medium) a.dataset.medium = medium;
+        if (campaign) a.dataset.campaign = campaign;
+      } catch (e) { /* leave the original link untouched */ }
+    });
+  } catch (e) { /* tracking must never break the page */ }
+
+  /* Analytics-ready: push WhatsApp clicks to dataLayer if one is added later. */
+  document.querySelectorAll('a[data-analytics="whatsapp_click"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({
+          event: "whatsapp_click",
+          package: a.dataset.package || "",
+          price_egp: a.dataset.priceEgp || "",
+          source: a.dataset.source || ""
+        });
+      }
+    });
+  });
+})();
+
 // Lazy-load the embedded promo video only when the visitor reaches it.
 (function(){var v=document.getElementById('promoVideo');if(!v)return;var loaded=false;
 function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src='assets/promo-video.js';
