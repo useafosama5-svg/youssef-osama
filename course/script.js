@@ -38,13 +38,13 @@
   var counters = document.querySelectorAll("[data-count]");
   function animateCounter(el) {
     var target = parseInt(el.getAttribute("data-count"), 10);
-    if (reducedMotion) { el.textContent = target; return; }
+    if (reducedMotion) { el.textContent = target.toLocaleString("en-US"); return; }
     var duration = 1600, start = null;
     function tick(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / duration, 1);
       var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased);
+      el.textContent = Math.round(target * eased).toLocaleString("en-US");
       if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -364,9 +364,11 @@
   });
 })();
 
-// Lazy-load the embedded promo video only when the visitor reaches it.
-(function(){var v=document.getElementById('promoVideo');if(!v)return;var loaded=false;
-function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src='assets/promo-video.js';
-s.onload=function(){if(window.PROMO_VIDEO){v.src=window.PROMO_VIDEO;}};document.body.appendChild(s);}
+// Lazy-load embedded videos only when the visitor reaches them.
+(function(){function lazy(id,file,varName){var v=document.getElementById(id);if(!v)return;var loaded=false;
+function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src=file;
+s.onload=function(){if(window[varName]){v.src=window[varName];}};document.body.appendChild(s);}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){load();io.disconnect();}},{rootMargin:'400px'});io.observe(v);}else{load();}
-v.addEventListener('click',load);})();
+v.addEventListener('click',load);}
+lazy('promoVideo','assets/promo-video.js','PROMO_VIDEO');
+lazy('caseVideo','assets/case-video.js','CASE_VIDEO');})();
