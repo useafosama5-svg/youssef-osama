@@ -364,6 +364,83 @@
   });
 })();
 
+/* ---------- Consultation booking (proposed evening slots) ----------
+   Google Calendar is connected for Youssef, but this page does not book
+   automatically: slots below are proposed evening times (Africa/Cairo).
+   The visitor confirms on WhatsApp first, then the slot is added to the
+   calendar. data-calendar-sync="pending" marks the future integration point. */
+(function () {
+  var panel = document.querySelector("[data-booking-panel]");
+  if (!panel) return;
+  var slotsWrap = panel.querySelector("[data-booking-slots]");
+  var typeBtns = panel.querySelectorAll(".booking-type");
+  var consultType = "free";
+  var EVENING_TIMES = ["6:00 مساءً", "7:00 مساءً", "8:00 مساءً", "9:00 مساءً"];
+
+  function cairoToday() {
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    var map = {};
+    parts.forEach(function (p) { map[p.type] = parseInt(p.value, 10); });
+    return new Date(Date.UTC(map.year, map.month - 1, map.day, 12));
+  }
+  function dayLabel(date) {
+    return new Intl.DateTimeFormat("ar-EG", {
+      timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long"
+    }).format(date);
+  }
+  function renderSlots() {
+    slotsWrap.innerHTML = "";
+    var base = cairoToday();
+    for (var i = 1; i <= 5; i++) {
+      var date = new Date(base.getTime() + i * 86400000);
+      var label = dayLabel(date);
+      var dayEl = document.createElement("div");
+      dayEl.className = "slot-day";
+      var h = document.createElement("h4");
+      h.textContent = label;
+      dayEl.appendChild(h);
+      var row = document.createElement("div");
+      row.className = "slot-row";
+      EVENING_TIMES.forEach(function (time) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn";
+        btn.textContent = time;
+        btn.dataset.slotDay = label;
+        btn.dataset.slotTime = time;
+        btn.dataset.slotDate = date.toISOString().slice(0, 10);
+        btn.addEventListener("click", function () { openWhatsApp(label, time); });
+        row.appendChild(btn);
+      });
+      dayEl.appendChild(row);
+      slotsWrap.appendChild(dayEl);
+    }
+  }
+  function openWhatsApp(day, time) {
+    var typeText = consultType === "free"
+      ? "استشارة مجانية (15 دقيقة كحد أقصى)"
+      : "استشارة خاصة مدفوعة (599 جنيه للساعة)";
+    var msg = "أهلاً، عايز أحجز " + typeText + " يوم " + day + " الساعة " + time +
+      " بتوقيت القاهرة. ده موعد مقترح من الصفحة، منتظر التأكيد النهائي.";
+    window.open("https://wa.me/201067890109?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  }
+  typeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      typeBtns.forEach(function (b) {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      consultType = btn.getAttribute("data-consult-type");
+      panel.dataset.selectedConsultType = consultType;
+    });
+  });
+  renderSlots();
+})();
+
 // Lazy-load embedded videos only when the visitor reaches them.
 (function(){function lazy(id,file,varName){var v=document.getElementById(id);if(!v)return;var loaded=false;
 function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src=file;
