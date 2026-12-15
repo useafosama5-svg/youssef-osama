@@ -1,0 +1,312 @@
+/* YouTube AI Automation System — landing interactions
+   Three.js hero scene + GSAP ScrollTrigger reveals, each with a graceful fallback. */
+(function () {
+  "use strict";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* ---------- Reveal animations (GSAP if available, else IntersectionObserver) ---------- */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  if (!reducedMotion && window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    revealEls.forEach(function (el) {
+      gsap.from(el, {
+        opacity: 0,
+        y: 38,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true }
+      });
+    });
+  } else if (!reducedMotion && "IntersectionObserver" in window) {
+    revealEls.forEach(function (el) { el.classList.add("pre"); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+  /* No JS animation path: elements simply stay visible (no .pre class). */
+
+  /* ---------- Animated counters ---------- */
+  var counters = document.querySelectorAll("[data-count]");
+  function animateCounter(el) {
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    if (reducedMotion) { el.textContent = target; return; }
+    var duration = 1600, start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  if ("IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function (el) { cio.observe(el); });
+  } else {
+    counters.forEach(animateCounter);
+  }
+
+  /* ---------- 3D tilt cards (desktop fine pointer only) ---------- */
+  if (finePointer && !reducedMotion) {
+    document.querySelectorAll("[data-tilt]").forEach(function (card) {
+      var raf = null;
+      card.addEventListener("pointermove", function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width - 0.5;
+        var y = (e.clientY - rect.top) / rect.height - 0.5;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          var base = card.classList.contains("price-card-featured") && window.innerWidth > 1020
+            ? "translateY(-14px) " : "";
+          card.style.transform =
+            base + "perspective(1000px) rotateX(" + (-y * 7).toFixed(2) + "deg) rotateY(" + (x * 9).toFixed(2) + "deg)";
+        });
+      });
+      card.addEventListener("pointerleave", function () {
+        if (raf) cancelAnimationFrame(raf);
+        card.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------- Currency toggle ---------- */
+  var currencyBtns = document.querySelectorAll(".currency-btn");
+  currencyBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currencyBtns.forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+      var cur = btn.getAttribute("data-currency");
+      document.querySelectorAll("[data-egp]").forEach(function (el) {
+        el.textContent = el.getAttribute("data-" + cur);
+      });
+    });
+  });
+
+  /* ---------- Copy payment number ---------- */
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var value = btn.getAttribute("data-copy");
+      function done() {
+        var original = btn.textContent;
+        btn.textContent = "اتنسخ ✓";
+        btn.classList.add("copied");
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove("copied");
+        }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(done).catch(function () { fallback(); });
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { /* leave number visible */ }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* ---------- Three.js hero scene ----------
+     Abstract play prism + orbiting rings + particles.
+     Falls back silently to the CSS gradient/grid background if
+     Three.js CDN is unavailable, WebGL fails, or reduced motion is on. */
+  var canvas = document.getElementById("hero3d");
+  if (!canvas || reducedMotion || !window.THREE) return;
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  } catch (e) {
+    canvas.style.display = "none";
+    return;
+  }
+
+  var hero = canvas.parentElement;
+  var isSmall = window.innerWidth < 768;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2));
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(0, 0, 11);
+
+  var group = new THREE.Group();
+  scene.add(group);
+  /* Shift the sculpture toward the visual side on wide screens so it never sits under the headline. */
+  function layoutGroup() {
+    var w = window.innerWidth;
+    if (w > 1020) { group.position.set(-2.6, 0.2, 0); group.scale.set(0.92, 0.92, 0.92); }
+    else if (w > 860) { group.position.set(0, 0.4, 0); group.scale.set(0.8, 0.8, 0.8); }
+    /* Narrow screens: keep the sculpture small and high so it never sits behind the copy. */
+    else { group.position.set(0, 3.1, -3); group.scale.set(0.34, 0.34, 0.34); }
+  }
+
+  /* Play prism */
+  var triShape = new THREE.Shape();
+  triShape.moveTo(-0.85, -1.05);
+  triShape.lineTo(-0.85, 1.05);
+  triShape.lineTo(1.15, 0);
+  triShape.closePath();
+  var prismGeo = new THREE.ExtrudeGeometry(triShape, {
+    depth: 0.55, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.09, bevelSegments: 3
+  });
+  prismGeo.center();
+  var prism = new THREE.Mesh(prismGeo, new THREE.MeshStandardMaterial({
+    color: 0xC8102E, emissive: 0x5a0716, metalness: 0.35, roughness: 0.28
+  }));
+  group.add(prism);
+
+  var prismWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(prismGeo),
+    new THREE.LineBasicMaterial({ color: 0xFF3B5C, transparent: true, opacity: 0.55 })
+  );
+  prismWire.scale.set(1.06, 1.06, 1.06);
+  group.add(prismWire);
+
+  /* Orbiting rings */
+  var rings = [];
+  [
+    { r: 2.25, tube: 0.035, color: 0xFF3B5C, rx: 1.15, rz: 0.35, speed: 0.32 },
+    { r: 2.75, tube: 0.025, color: 0xE8B34B, rx: 1.45, rz: -0.5, speed: -0.22 },
+    { r: 3.25, tube: 0.018, color: 0x8b93a5, rx: 0.85, rz: 0.9, speed: 0.15 }
+  ].forEach(function (cfg) {
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(cfg.r, cfg.tube, 12, 140),
+      new THREE.MeshStandardMaterial({ color: cfg.color, metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.85 })
+    );
+    ring.rotation.x = cfg.rx;
+    ring.rotation.z = cfg.rz;
+    ring.userData.speed = cfg.speed;
+    group.add(ring);
+    rings.push(ring);
+  });
+
+  /* Wireframe icosahedron shell */
+  var shell = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.85, 1),
+    new THREE.MeshBasicMaterial({ color: 0xFF3B5C, wireframe: true, transparent: true, opacity: 0.1 })
+  );
+  group.add(shell);
+
+  /* Particles */
+  var particleCount = isSmall ? 260 : 750;
+  var positions = new Float32Array(particleCount * 3);
+  var colors = new Float32Array(particleCount * 3);
+  var palette = [new THREE.Color(0xFF3B5C), new THREE.Color(0xffffff), new THREE.Color(0xE8B34B)];
+  for (var i = 0; i < particleCount; i++) {
+    var radius = 3.4 + Math.random() * 6.5;
+    var theta = Math.random() * Math.PI * 2;
+    var phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.62;
+    positions[i * 3 + 2] = radius * Math.cos(phi) - 2.5;
+    var c = palette[Math.random() < 0.55 ? 0 : (Math.random() < 0.75 ? 1 : 2)];
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  var pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  pGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    size: 0.045, vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false
+  }));
+  scene.add(particles);
+
+  /* Lights */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  var key = new THREE.PointLight(0xFF3B5C, 2.2, 40);
+  key.position.set(5, 4, 6);
+  scene.add(key);
+  var rim = new THREE.PointLight(0xE8B34B, 1.1, 40);
+  rim.position.set(-6, -3, 4);
+  scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.7);
+  fill.position.set(2, 3, 8);
+  scene.add(fill);
+
+  function resize() {
+    var w = hero.clientWidth, h = hero.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    isSmall = window.innerWidth < 768;
+    layoutGroup();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  /* Gentle mouse parallax */
+  var targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  if (finePointer) {
+    hero.addEventListener("pointermove", function (e) {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+  }
+
+  /* Pause rendering when hero is off-screen */
+  var heroVisible = true;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+    }).observe(hero);
+  }
+
+  var clock = new THREE.Clock();
+  (function animate() {
+    requestAnimationFrame(animate);
+    if (!heroVisible || document.hidden) return;
+    var t = clock.getElapsedTime();
+
+    currentX += (targetX - currentX) * 0.045;
+    currentY += (targetY - currentY) * 0.045;
+
+    prism.rotation.y = Math.sin(t * 0.55) * 0.5 + currentX * 0.35;
+    prism.rotation.x = Math.cos(t * 0.42) * 0.22 + currentY * 0.22;
+    prism.position.y = Math.sin(t * 0.9) * 0.16;
+    prismWire.rotation.copy(prism.rotation);
+    prismWire.position.copy(prism.position);
+
+    rings.forEach(function (ring, idx) {
+      ring.rotation.z += ring.userData.speed * 0.008;
+      ring.rotation.x += ring.userData.speed * 0.0035 * (idx + 1);
+    });
+    shell.rotation.y = t * 0.07;
+    shell.rotation.x = t * 0.045;
+    particles.rotation.y = t * 0.02 + currentX * 0.05;
+
+    group.rotation.y = currentX * 0.14;
+    group.rotation.x = currentY * 0.09;
+    camera.position.x = currentX * 0.55;
+    camera.position.y = -currentY * 0.4;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+  })();
+})();
+
+// Lazy-load the embedded promo video only when the visitor reaches it.
+(function(){var v=document.getElementById('promoVideo');if(!v)return;var loaded=false;
+function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src='assets/promo-video.js';
+s.onload=function(){if(window.PROMO_VIDEO){v.src=window.PROMO_VIDEO;}};document.body.appendChild(s);}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){load();io.disconnect();}},{rootMargin:'400px'});io.observe(v);}else{load();}
+v.addEventListener('click',load);})();
