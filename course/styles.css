@@ -731,3 +731,7 @@ html, body { overflow-x: clip; }
   .booking-panel{padding:22px}
   .slot-btn{flex:1 1 42%}
 }
+
+.footer-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 6px; }
+.footer-social a { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .92rem; text-decoration: none; transition: border-color .2s, background .2s; }
+.footer-social a:hover { border-color: var(--red2); background: rgba(200,16,46,.12); }
