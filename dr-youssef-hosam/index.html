@@ -16,7 +16,7 @@ body.locked{overflow:hidden;height:100vh}
 #intro.done{opacity:0;visibility:hidden;pointer-events:none}
 .door{position:absolute;top:0;height:100%;width:50.5%;background:linear-gradient(180deg,#123043,#0a1e2e 60%,#081826);border:1px solid var(--line);transition:transform 1.6s cubic-bezier(.7,0,.2,1);transform-style:preserve-3d;overflow:hidden}
 .door::before{content:'';position:absolute;inset:14px;border:1px solid rgba(94,231,242,.25);border-radius:14px}
-.door::after{content:'';position:absolute;top:12%;height:34%;width:56%;left:22%;border-radius:12px;background:linear-gradient(160deg,rgba(94,231,242,.35),rgba(20,184,196,.08));box-shadow:inset 0 0 40px rgba(94,231,242,.35)}
+.door::after{content:'';position:absolute;top:16%;height:30%;width:52%;left:24%;border-radius:50%/42%;border:6px solid #2b4a5e;background:linear-gradient(160deg,rgba(94,231,242,.35),rgba(20,184,196,.08));box-shadow:inset 0 0 40px rgba(94,231,242,.35)}
 #doorL{left:0;transform-origin:left center}
 #doorR{right:0;transform-origin:right center}
 #intro.open #doorL{transform:rotateY(102deg)}
@@ -63,6 +63,21 @@ h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:14px}
 footer{text-align:center;color:var(--muted);padding:56px 20px;border-top:1px solid var(--line);line-height:2}
 footer a{color:var(--cyan);text-decoration:none;font-weight:800}
 #progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#0b6b74,var(--teal),var(--cyan));z-index:60;box-shadow:0 0 14px rgba(94,231,242,.8)}
+
+.door{background:linear-gradient(90deg,#0d2739,#16394f 12%,#102f44 50%,#0b2233),repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.025) 46px 47px)}
+.stripes{position:absolute;bottom:0;left:0;right:0;height:54px;background:repeating-linear-gradient(45deg,#f5c518 0 26px,#101418 26px 52px);opacity:.92;border-top:3px solid #000}
+.plate{position:absolute;top:52%;left:50%;transform:translateX(-50%);background:#f5c518;color:#111;border:3px solid #111;border-radius:10px;padding:10px 16px;text-align:center;font-weight:800;line-height:1.25;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}
+.plate .tre{font-size:2rem;display:block;line-height:1}
+.plate small{letter-spacing:.14em;font-size:.68rem}
+.frame{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 14px #06121c,inset 0 0 90px rgba(0,0,0,.65)}
+.floor{position:absolute;bottom:0;left:0;right:0;height:16%;background:linear-gradient(180deg,transparent,rgba(94,231,242,.14));pointer-events:none}
+/* manifesto scrub */
+.manifesto{font-size:clamp(1.7rem,4.6vw,3rem);font-weight:800;line-height:1.55;text-align:center;max-width:900px;margin:0 auto}
+.manifesto .w{opacity:.13;transition:opacity .25s}
+.manifesto .w.on{opacity:1}
+.manifesto .w.hl{color:var(--cyan)}
+html[dir=rtl] .kicker,html[dir=rtl] .card .tag,html[dir=rtl] .sign .sub{letter-spacing:0}
+html[dir=rtl] body{word-spacing:.02em}
 </style>
 </head>
 <body class="locked">
@@ -70,10 +85,10 @@ footer a{color:var(--cyan);text-decoration:none;font-weight:800}
 
 <div id="intro" role="dialog" aria-label="Radiology room entrance">
   <div class="light"></div>
-  <div class="door" id="doorL"><div class="handle"></div></div>
-  <div class="door" id="doorR"><div class="handle"></div></div>
+  <div class="door" id="doorL"><div class="handle"></div><div class="plate"><span class="tre">☢</span>CAUTION<br><small>X-RAY RADIATION</small></div><div class="stripes"></div></div>
+  <div class="door" id="doorR"><div class="handle"></div><div class="plate"><span class="tre">☢</span>تحذير<br><small>غرفة أشعة — ممنوع الدخول أثناء التصوير</small></div><div class="stripes"></div></div>
   <div class="sign"><div class="rad" id="signMain">RADIOLOGY</div><div class="sub" id="signSub">DR. YOUSSEF HOSAM</div></div>
-  <button class="enter" id="enterBtn">Enter the room →</button>
+  <div class="frame"></div><div class="floor"></div><button class="enter" id="enterBtn">Enter the room →</button>
 </div>
 
 <nav><div class="logo">DR. YOUSSEF <span>HOSAM</span></div><button id="langBtn">العربية</button></nav>
@@ -89,6 +104,7 @@ footer a{color:var(--cyan);text-decoration:none;font-weight:800}
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track" id="mq"></div></div>
 
+<section><p class="manifesto" id="manifesto"></p></section>
 <section id="numbers">
   <h2 class="reveal" data-i="numH"></h2>
   <p class="sub reveal" data-i="numS"></p>
@@ -112,6 +128,7 @@ en:{dir:'ltr',langBtn:'العربية',enter:'Enter the room →',sign:'RADIOLOG
 kicker:'RADIOLOGIST · ULTRASOUND & IMAGING',
 h1:'Dr. Youssef <span class="accent">Hosam</span>',
 lead:'Diagnostic radiology explained simply — ultrasound and medical imaging content that helps doctors and patients see clearly, literally.',
+mani:'The right image changes the whole diagnosis. That is why every case here is explained step by step, until the picture is clear.',
 numH:'The numbers',numS:'A growing educational presence across platforms (December 2026).',
 stats:[['114K+','Facebook views'],['3,500+','Facebook followers'],['922','Instagram followers'],['111','Educational posts']],
 artH:'Articles & educational content',artS:'Tap any card to open it. (Article links are being added.)',
@@ -124,7 +141,8 @@ mq:['Ultrasound','Diagnostic Imaging','Radiology','Sonar','Medical Education','D
 ar:{dir:'rtl',langBtn:'English',enter:'ادخل الحجرة ←',sign:'الأشعة',
 kicker:'أخصائي أشعة تشخيصية · سونار وتصوير طبي',
 h1:'د. يوسف <span class="accent">حسام</span>',
-lead:'الأشعة التشخيصية ببساطة — محتوى في السونار والتصوير الطبي يساعد الدكاترة والمرضى يشوفوا الصورة بوضوح، حرفيًا.',
+lead:'بيشرح الأشعة التشخيصية والسونار بلغة بسيطة وواضحة، عشان الدكتور والمريض يفهموا الصورة صح وياخدوا القرار الصح.',
+mani:'الصورة الصح بتغيّر التشخيص كله. عشان كده كل حالة هنا بتتشرح خطوة بخطوة، لحد ما الصورة تبقى واضحة.',
 numH:'الأرقام',numS:'حضور تعليمي بيكبر على المنصات (ديسمبر 2026).',
 stats:[['+114K','مشاهدة على فيسبوك'],['+3,500','متابع على فيسبوك'],['922','متابع على إنستجرام'],['111','بوست تعليمي']],
 artH:'المقالات والمحتوى التعليمي',artS:'دوس على أي كارت عشان تفتحه. (لينكات المقالات بتتضاف.)',
@@ -144,16 +162,35 @@ function render(){
   $('#stats').innerHTML=t.stats.map(s=>`<div class="stat reveal"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
   $('#cards').innerHTML=t.cards.map(c=>`<a class="card reveal" href="#" onclick="return false"><div class="tag">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><span class="go">${t.go}</span></a>`).join('');
   let html='';for(let r=0;r<4;r++)t.mq.forEach(w=>html+=`<span>${w} ✦</span>`);$('#mq').innerHTML=html;
+  $('#manifesto').innerHTML=t.mani.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
   observe();
 }
 function observe(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
 document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));}
 $('#langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';localStorage.setItem('hosam-lang',lang);render();};
 /* doors */
-function openDoors(){const i=$('#intro');if(i.classList.contains('open'))return;i.classList.add('open');
+function doorSound(){try{const C=new (window.AudioContext||window.webkitAudioContext)();
+const t0=C.currentTime;
+// scanner beep
+const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;o.type='sine';
+g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+.35);
+o.connect(g).connect(C.destination);o.start(t0);o.stop(t0+.4);
+// hydraulic hiss / whoosh
+const len=C.sampleRate*1.4,buf=C.createBuffer(1,len,C.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+const src=C.createBufferSource();src.buffer=buf;
+const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
+f.frequency.setValueAtTime(320,t0+.15);f.frequency.exponentialRampToValueAtTime(1600,t0+.8);f.frequency.exponentialRampToValueAtTime(240,t0+1.45);
+const g2=C.createGain();g2.gain.setValueAtTime(.0001,t0+.15);g2.gain.exponentialRampToValueAtTime(.22,t0+.55);g2.gain.exponentialRampToValueAtTime(.0001,t0+1.5);
+src.connect(f).connect(g2).connect(C.destination);src.start(t0+.15);
+// soft thud at end
+const o2=C.createOscillator(),g3=C.createGain();o2.frequency.setValueAtTime(90,t0+1.45);o2.frequency.exponentialRampToValueAtTime(45,t0+1.75);
+g3.gain.setValueAtTime(.18,t0+1.45);g3.gain.exponentialRampToValueAtTime(.0001,t0+1.8);
+o2.connect(g3).connect(C.destination);o2.start(t0+1.45);o2.stop(t0+1.85);}catch(e){}}
+function openDoors(withSound){if(withSound)doorSound();const i=$('#intro');if(i.classList.contains('open'))return;i.classList.add('open');
 setTimeout(()=>{i.classList.add('done');document.body.classList.remove('locked');},1750);}
-$('#enterBtn').onclick=openDoors;$('#intro').addEventListener('click',e=>{if(e.target.id!=='enterBtn')openDoors();});
-setTimeout(openDoors,2600);
+$('#enterBtn').onclick=()=>openDoors(true);$('#intro').addEventListener('click',e=>{if(e.target.id!=='enterBtn')openDoors(true);});
+setTimeout(()=>openDoors(false),3200);
 /* marquee + progress */
 let x=0,vel=1.2,lastY=scrollY;
 (function tick(){const y=scrollY,d=document.documentElement,max=d.scrollHeight-innerHeight;
@@ -162,6 +199,12 @@ vel+=(Math.min(Math.abs(y-lastY)*.25,14)-vel)*.06;lastY=y;
 const tr=$('#mq');x-=Math.max(vel,1.2);const half=tr.scrollWidth/2;if(half&&-x>=half)x+=half;
 tr.style.transform=`translateX(${x}px)`;requestAnimationFrame(tick);})();
 render();
+/* manifesto word scrub */
+addEventListener('scroll',()=>{const m=$('#manifesto');if(!m)return;const r=m.getBoundingClientRect();
+const p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.55)));
+const ws=m.querySelectorAll('.w');const n=Math.floor(p*ws.length);
+ws.forEach((w,i)=>w.classList.toggle('on',i<n));},{passive:true});
+dispatchEvent(new Event('scroll'));
 </script>
 </body>
 </html>
