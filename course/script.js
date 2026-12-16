@@ -441,11 +441,23 @@
   renderSlots();
 })();
 
-// Lazy-load embedded videos only when the visitor reaches them.
-(function(){function lazy(id,file,varName){var v=document.getElementById(id);if(!v)return;var loaded=false;
-function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.src=file;
-s.onload=function(){if(window[varName]){v.src=window[varName];}};document.body.appendChild(s);}
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){load();io.disconnect();}},{rootMargin:'400px'});io.observe(v);}else{load();}
-v.addEventListener('click',load);}
-lazy('promoVideo','assets/promo-video.js','PROMO_VIDEO');
-lazy('caseVideo','assets/case-video.js','CASE_VIDEO');})();
+/* Scroll experience: progress bar + velocity marquee + stagger */
+(function(){
+  var bar=document.getElementById('scrollProgress');
+  var track=document.getElementById('mqTrack');
+  if(track){var words=['يوتيوب','فيسبوك','إنستجرام','سيستم محتوى','أدوات مجانية','خطة جاهزة','نشر باستمرار','AI Content Automation'];
+    var html='';for(var r=0;r<4;r++)words.forEach(function(w){html+='<span>'+w+' ✦</span>'});track.innerHTML=html;}
+  var x=0,vel=1.2,lastY=window.scrollY;
+  function tick(){
+    var y=window.scrollY,d=document.documentElement;
+    if(bar){var max=d.scrollHeight-innerHeight;bar.style.width=(max>0?(y/max*100):0)+'%';}
+    vel+=(Math.min(Math.abs(y-lastY)*0.25,14)-vel)*0.06;lastY=y;
+    if(track){x-=Math.max(vel,1.2);var half=track.scrollWidth/2;if(-x>=half)x+=half;track.style.transform='translateX('+x+'px)';}
+    requestAnimationFrame(tick);
+  }
+  tick();
+  /* stagger reveals inside grids */
+  document.querySelectorAll('.section').forEach(function(sec){
+    sec.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(Math.min(i,6)*70)+'ms';});
+  });
+})();
