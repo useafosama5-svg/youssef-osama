@@ -90,6 +90,19 @@ html[dir=rtl] body{word-spacing:.02em}
 .reader-pad h2{margin:8px 0 18px}
 .reader-pad p{color:#cfe3ea;line-height:2;font-size:1.08rem;margin-bottom:16px}
 .closeBtn{position:sticky;top:16px;margin-inline-start:16px;background:var(--teal);color:#04222a;border:0;border-radius:999px;padding:10px 24px;font:inherit;font-weight:800;cursor:pointer;z-index:2}
+
+#chatBtn{position:fixed;bottom:22px;inset-inline-end:22px;z-index:80;width:62px;height:62px;border-radius:50%;border:0;background:var(--teal);color:#04222a;font-size:1.7rem;cursor:pointer;box-shadow:0 14px 36px rgba(20,184,196,.55)}
+#chatPanel{position:fixed;bottom:96px;inset-inline-end:22px;z-index:80;width:min(360px,calc(100vw - 44px));background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:none;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#chatPanel.open{display:block}
+.chat-head{background:var(--teal);color:#04222a;font-weight:800;padding:14px 18px}
+#chatBody{max-height:340px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{background:#123043;border-radius:16px;padding:11px 14px;line-height:1.7;max-width:88%;white-space:pre-line}
+.msg.me{background:var(--teal);color:#04222a;align-self:flex-end;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:transparent;border:1px solid var(--teal);color:var(--cyan);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-in input{flex:1;background:#071018;border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:11px 16px;font:inherit}
+.chat-in button{background:var(--teal);color:#04222a;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body class="locked">
@@ -130,6 +143,9 @@ html[dir=rtl] body{word-spacing:.02em}
 </section>
 
 <div id="reader"><button class="closeBtn" id="closeReader">✕</button><div class="reader-box" id="readerBox"></div></div>
+<button id="chatBtn" aria-label="Chat">💬</button>
+<div id="chatPanel"><div class="chat-head" id="chatHead"></div><div id="chatBody"></div>
+<div class="chat-in"><input id="chatInput"><button id="chatSend">➤</button></div></div>
 <footer>
   <div data-i="foot"></div>
   <div><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div>
@@ -233,6 +249,38 @@ window.openArticle=function(i){const c=window._arts[i];const t=T[lang];
 $('#readerBox').innerHTML=`<img src="${c.img}" alt=""><div class="reader-pad"><div class="tag" style="color:var(--cyan);font-weight:800">${c.tag}</div><h2>${c.title}</h2>${c.body.map(p=>`<p>${p}</p>`).join('')}</div>`;
 $('#reader').classList.add('open');document.body.style.overflow='hidden';$('#reader').scrollTop=0;};
 $('#closeReader').onclick=()=>{$('#reader').classList.remove('open');document.body.style.overflow='';};
+
+const CHAT={
+en:{head:'Ask Dr. Youssef Hosam',hi:'Hello 👋 I am Dr. Youssef\'s assistant. Tap a question or type yours:',more:'Any other question?',ph:'Type your question…',
+fallback:'Thanks for your question. For a direct reply from Dr. Youssef, message him on Instagram or Facebook (links at the bottom of the page).',
+qa:[['Courses & training','Private radiology and sonar courses run in small groups with hands-on scanning from day one. Ask about upcoming sessions via Instagram or Facebook.'],
+['How do I book / contact?','The fastest way is a message on Instagram or Facebook — links are at the bottom of this page.'],
+['How do I prepare for an ultrasound?','It depends on the type: abdominal scans usually need fasting 6–8 hours; pelvic scans often need a full bladder. Your doctor will confirm the exact prep.'],
+['I have a report I don\'t understand','Read the impression/conclusion first, then the findings. For a personal explanation, send your question to Dr. Youssef on social media — and always review it with your treating doctor.'],
+['Where are the articles?','Scroll to the Articles section and tap any card to read it right here.']]},
+ar:{head:'اسأل د. يوسف حسام',hi:'أهلاً بيك 👋 أنا مساعد د. يوسف. دوس على سؤال أو اكتب سؤالك:',more:'عندك سؤال تاني؟',ph:'اكتب سؤالك…',
+fallback:'شكرًا على سؤالك. عشان رد مباشر من د. يوسف، ابعتله على إنستجرام أو فيسبوك (اللينكات تحت في آخر الصفحة).',
+qa:[['الكورسات والتدريب','الكورسات الخاصة في الأشعة والسونار بتكون مجموعات صغيرة وتدريب عملي من أول يوم. اسأل عن الجلسات الجاية على إنستجرام أو فيسبوك.'],
+['أحجز / أتواصل إزاي؟','أسرع طريقة رسالة على إنستجرام أو فيسبوك — اللينكات تحت في آخر الصفحة.'],
+['أجهز للسونار إزاي؟','حسب النوع: سونار البطن غالبًا صيام 6–8 ساعات، وسونار الحوض غالبًا مثانة ممتلئة. دكتورك هيأكدلك التحضير بالظبط.'],
+['عندي تقرير مش فاهمه','اقرأ الخلاصة الأول وبعدين النتائج. ولشرح شخصي، ابعت سؤالك لد. يوسف على السوشيال — ودايمًا راجع التقرير مع دكتورك المعالج.'],
+['المقالات فين؟','انزل لقسم المقالات ودوس على أي كارت عشان تقرأه هنا على طول.']]}};
+let chatStarted=false;
+function chatEl(cls,txt){const d=document.createElement('div');d.className=cls;d.textContent=txt;$('#chatBody').appendChild(d);$('#chatBody').scrollTop=1e6;return d;}
+function showChips(){const c=CHAT[lang];const wrap=document.createElement('div');wrap.className='chips';
+c.qa.forEach(it=>{const b=document.createElement('button');b.className='chip';b.textContent=it[0];
+b.onclick=()=>{wrap.remove();chatEl('msg me',it[0]);setTimeout(()=>{chatEl('msg',it[1]);chatEl('msg',c.more);showChips();},350);};
+wrap.appendChild(b);});$('#chatBody').appendChild(wrap);$('#chatBody').scrollTop=1e6;}
+function startChat(){const c=CHAT[lang];$('#chatHead').textContent=c.head;$('#chatInput').placeholder=c.ph;
+if(!chatStarted){chatStarted=true;chatEl('msg',c.hi);showChips();}}
+$('#chatBtn').onclick=()=>{$('#chatPanel').classList.toggle('open');startChat();};
+function sendChat(){const v=$('#chatInput').value.trim();if(!v)return;$('#chatInput').value='';
+chatEl('msg me',v);const c=CHAT[lang];
+const hit=c.qa.find(it=>v.split(' ').some(w=>w.length>3&&(it[0]+it[1]).includes(w)));
+setTimeout(()=>{chatEl('msg',hit?hit[1]:c.fallback);chatEl('msg',c.more);showChips();},400);}
+$('#chatSend').onclick=sendChat;
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+
 render();
 /* manifesto word scrub */
 addEventListener('scroll',()=>{const m=$('#manifesto');if(!m)return;const r=m.getBoundingClientRect();
