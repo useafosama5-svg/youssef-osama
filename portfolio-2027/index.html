@@ -454,10 +454,10 @@ function render(){
 
   $('#workStack').innerHTML=t.projects.map((p,i)=>`
    <article class="work-card">
-     <div class="work-media">${p[4]?`<img src="${p[4]}" alt="${p[0]}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="ph"><div class="big">${p[0]}</div><small>${t.projPh}</small></div>`}</div>
+     <div class="work-media">${p[5]?`<a href="${p[5]}" style="display:block;height:100%">${p[4]?`<img src="${p[4]}" alt="${p[0]}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="ph"><div class="big">${p[0]}</div><small>${t.projPh}</small></div>`}</a>`:(p[4]?`<img src="${p[4]}" alt="${p[0]}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="ph"><div class="big">${p[0]}</div><small>${t.projPh}</small></div>`)}</div>
      <div class="work-body">
        <div class="work-num">${t.project} 0${i+1} / 0${t.projects.length}</div>
-       <h3>${p[1]}</h3><p>${p[2]}</p>
+       <h3>${p[5]?`<a href="${p[5]}" style="color:inherit;text-decoration:none">${p[1]}</a>`:p[1]}</h3><p>${p[2]}</p>
        <div class="tags">${p[3].split(' · ').map(x=>`<span>${x}</span>`).join('')}</div>
        ${p[5]?`<a href="${p[5]}" style="display:inline-block;margin-top:16px;background:var(--red);color:#fff;padding:11px 22px;border-radius:999px;text-decoration:none;font-weight:800">${lang==='ar'?'شوف المشروع ←':'View project →'}</a>`:''}
      </div>
@@ -530,7 +530,7 @@ items:[
 ["How much does it cost?","It depends on the scope. Branding, content packages and automation systems are quoted per project — tell Youssef what you need on WhatsApp and he'll send a clear price."],
 ["How do we start?","Send a WhatsApp message with your project idea. You'll get a quick assessment, a plan, and a price before anything starts."],
 ["How long does a project take?","Most brand identities take 1–2 weeks, content systems start within days. Exact timing is agreed before we begin."],
-["Tell me about the AI course","AI Content Automation System: 4–5 live online sessions (recorded) to build a content system for YouTube, Facebook and Instagram. 1,499 EGP, or 2,499 EGP with 30 days of follow-up."],
+["Tell me about the AI course","AI Content Automation System 🚀\n• 4–5 live online sessions, all recorded\n• Build a content system for YouTube, Facebook & Instagram\n• Course: 1,499 EGP\n• Course + 30 days follow-up: 2,499 EGP\n• Free 15-min assessment call first"],
 ["Can I see your work?","You're looking at it! Scroll up for selected work, and check @useaf on YouTube and @theuseafmen on Instagram."]]},
 ar:{hello:"أهلاً بيك! أنا مساعد يوسف. اختار سؤال أو اكتب سؤالك 👇",more:"عندك سؤال تاني؟",fallback:"سؤال حلو — ده يوسف نفسه يجاوبك عليه أحسن على واتساب 👇",sub:"بيرد بسرعة غالباً",wa:"كلمني واتساب",ph:"اكتب سؤالك…",
 items:[
@@ -538,13 +538,17 @@ items:[
 ["الأسعار كام؟","حسب حجم الشغل. الهوية وباقات المحتوى وأنظمة الأتمتة بتتسعر حسب المشروع — ابعت ليوسف على واتساب اللي محتاجه وهيبعتلك سعر واضح."],
 ["نبدأ ازاي؟","ابعت رسالة واتساب بفكرة مشروعك، وهتاخد تقييم سريع وخطة وسعر قبل ما أي حاجة تبدأ."],
 ["المشروع بياخد وقت قد ايه؟","أغلب الهويات من أسبوع لأسبوعين، وأنظمة المحتوى بتبدأ في أيام. المدة بالظبط بنتفق عليها قبل ما نبدأ."],
-["عرفني على كورس الـ AI","كورس AI Content Automation System: من 4 لـ5 سيشنز لايف أونلاين (متسجلة) لبناء سيستم محتوى ليوتيوب وفيسبوك وإنستجرام. 1,499 جنيه، أو 2,499 مع متابعة 30 يوم."],
+["عرفني على كورس الـ AI","كورس AI Content Automation System 🚀\n• من 4 لـ5 سيشنز لايف أونلاين، كلها متسجلة\n• هتبني سيستم محتوى ليوتيوب وفيسبوك وإنستجرام\n• الكورس: 1,499 جنيه\n• الكورس + متابعة 30 يوم: 2,499 جنيه\n• مكالمة تقييم مجانية 15 دقيقة الأول"],
 ["أشوف شغلك فين؟","انت شايفه دلوقتي! اطلع فوق لقسم الشغل، وشوف @useaf على يوتيوب و@theuseafmen على إنستجرام."]]}};
 let chatStarted=false;
-function chatEl(cls,txt){const d=document.createElement('div');d.className=cls;d.textContent=txt;$('#chatBody').appendChild(d);$('#chatBody').scrollTop=1e6;return d}
+function chatEl(cls,txt){const d=document.createElement('div');d.className=cls;d.style.whiteSpace='pre-line';d.textContent=txt;$('#chatBody').appendChild(d);$('#chatBody').scrollTop=1e6;return d}
+function chatCourseLink(){const a=document.createElement('a');a.href='https://useafosama5-svg.github.io/youssef-osama/course/';a.target='_blank';a.rel='noopener';
+a.style.cssText='display:block;background:linear-gradient(135deg,#C8102E,#7a0a1d);color:#fff;text-decoration:none;border-radius:16px;padding:14px 16px;font-weight:800;align-self:flex-start;max-width:85%';
+a.textContent=lang==='ar'?'🎓 شوف تفاصيل الكورس واحجز مكانك ←':'🎓 See course details & book your spot →';
+$('#chatBody').appendChild(a);$('#chatBody').scrollTop=1e6}
 function chatChips(){const q=QA[lang];const wrap=document.createElement('div');wrap.className='chat-chips';
  q.items.forEach(it=>{const b=document.createElement('button');b.className='chat-chip';b.textContent=it[0];
-  b.onclick=()=>{wrap.remove();chatEl('chat-msg me',it[0]);setTimeout(()=>{chatEl('chat-msg',it[1]);setTimeout(()=>{chatEl('chat-msg',q.more);chatChips()},450)},350)};
+  b.onclick=()=>{wrap.remove();chatEl('chat-msg me',it[0]);setTimeout(()=>{chatEl('chat-msg',it[1]);if(it[0].includes('AI')||it[0].includes('كورس'))chatCourseLink();setTimeout(()=>{chatEl('chat-msg',q.more);chatChips()},450)},350)};
   wrap.appendChild(b)});
  $('#chatBody').appendChild(wrap);$('#chatBody').scrollTop=1e6}
 function renderChat(){const q=QA[lang];$('#chatSub').textContent=q.sub;$('#chatWa').textContent=q.wa;$('#chatText').placeholder=q.ph;
@@ -552,7 +556,7 @@ function renderChat(){const q=QA[lang];$('#chatSub').textContent=q.sub;$('#chatW
 $('#chatFab').addEventListener('click',()=>{$('#chatPanel').classList.toggle('open');renderChat()});
 function chatAsk(){const v=$('#chatText').value.trim();if(!v)return;$('#chatText').value='';chatEl('chat-msg me',v);
  const q=QA[lang];const hit=q.items.find(it=>v.toLowerCase().split(/\s+/).some(w=>w.length>3&&it[0].toLowerCase().includes(w)));
- setTimeout(()=>{chatEl('chat-msg',hit?hit[1]:q.fallback);setTimeout(()=>{chatEl('chat-msg',q.more);chatChips()},450)},350)}
+ setTimeout(()=>{chatEl('chat-msg',hit?hit[1]:q.fallback);if(hit&&(hit[0].includes('AI')||hit[0].includes('كورس')))chatCourseLink();setTimeout(()=>{chatEl('chat-msg',q.more);chatChips()},450)},350)}
 $('#chatSend').addEventListener('click',chatAsk);
 $('#chatText').addEventListener('keydown',e=>{if(e.key==='Enter')chatAsk()});
 
