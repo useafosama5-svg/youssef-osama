@@ -348,6 +348,98 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('#stem').style.tran
 document.querySelectorAll('.leaf').forEach(el=>{el.style.opacity=1;el.style.transform=(el.classList.contains('l')?'scaleX(-1) ':'')+`rotate(${el.dataset.rot}deg)`;});
 $('#flower').style.transform='translate(-50%,0) scale(1)';$('#grass').style.opacity=1;$('#sun').style.opacity=1;}
 onScroll();
+/* ===== Phase 2: platform data + views (mock data, no invented doses/prices) ===== */
+const ARTICLES=[
+{cat:'مبيدات',title:'5 أخطاء بتخلي الرش أقل كفاءة',desc:'تعرف على أشهر الأخطاء اللي ممكن تقلل نتيجة المبيد حتى مع استخدام الجرعة الصحيحة.',crop:'عام',mins:4,body:['المبيد الصح بالجرعة الصح ممكن يدي نتيجة ضعيفة لو طريقة الرش غلط. أول خطأ: الرش وقت الحر الشديد، التبخر بيقلل وصول المحلول للورقة.','تاني خطأ: ضغط عالي زيادة بيحوّل الرذاذ لضباب بيطير مع الهوا. وتالت خطأ: عدم تغطية السطح السفلي للورقة، وهو المكان اللي بتستخبى فيه آفات كتير.','رابع خطأ: خلط مبيدات من غير ما تتأكد من التوافق. وخامس خطأ: الرش قبل مطر متوقع. اقرأ الملصق دايمًا، واختار التوقيت الصح.']},
+{cat:'مبيدات',title:'إزاي تقرأ ملصق المبيد؟',desc:'الملصق هو دليلك الرسمي: المادة الفعالة، المحاصيل، الآفات، الجرعة، وفترة الأمان.',crop:'عام',mins:5,body:['ابدأ باسم المنتج والمادة الفعالة وتركيزها. بعدين شوف المحاصيل والآفات المسجل عليها المبيد — الاستخدام خارج التسجيل مخاطرة.','الجرعة مكتوبة لكل محصول وآفة، وفترة الأمان هي المدة بين آخر رشة والحصاد. الالتزام بيها بيحمي المستهلك وبيحميك قانونيًا.','وفي الآخر تعليمات الخلط والاحتياطات والتخزين. الملصق مش ورقة زيادة، الملصق هو الطريقة الصح.']},
+{cat:'غلطة النهاردة',title:'غلطة النهاردة: تزود الجرعة عشان النتيجة تسرع',desc:'زيادة جرعة المبيد مش بتسرّع النتيجة، وبتزود التكلفة والبقايا ومقاومة الآفة.',crop:'عام',mins:3,body:['الغلطة: لما الآفة ما تموتش بسرعة، نزود الجرعة عن المكتوب في الملصق.','ليه غلط؟ الجرعة المسجلة محسوبة على الفعالية والأمان. الزيادة بتزود بقايا المبيد في المحصول، وبتسرّع ظهور مقاومة عند الآفة، وبتكلفك فلوس زيادة.','الصح: التزم بجرعة الملصق، وراجع توقيت الرش والتغطية ومرحلة الآفة قبل ما تفكر في أي زيادة.']},
+{cat:'ري',title:'أخطاء ري بتضعف المحصول',desc:'الري الزيادة زي العطش بالظبط: الاتنين بيضعفوا الجذور وبيقللوا الإنتاج.',crop:'عام',mins:4,body:['أشهر خطأ: ري بجدول ثابت من غير ما تبص على رطوبة التربة وحالة النبات والجو.','الري الزيادة بيخنق الجذور وبيشجع أعفان الجذور، والعطش بيوقف النمو ويسقط الأزهار.','الصح: افحص رطوبة التربة بإيدك أو بأداة قياس، واروِ حسب مرحلة النمو ونوع التربة.']},
+{cat:'تسميد',title:'NPK يعني إيه؟',desc:'النيتروجين والفوسفور والبوتاسيوم: كل عنصر له وظيفة، والنقص له علامات.',crop:'عام',mins:4,body:['النيتروجين مسؤول عن النمو الخضري واللون الأخضر. الفوسفور مهم للجذور والإزهار. البوتاسيوم بيقوي النبات وبيحسن جودة الثمار.','أعراض النقص بتختلف من عنصر للتاني، والتشخيص الصح بيبدأ من شكل الورقة ومكان ظهور العرض.','قبل ما تسمد، اعرف احتياج محصولك ومرحلته، ومتزودش عنصر على حساب التاني.']},
+{cat:'آفات',title:'اصفرار الأوراق: أسباب كتير وحل واحد غلط',desc:'الاصفرار ممكن يكون نقص عنصر، أو ري غلط، أو مرض. التشخيص قبل العلاج.',crop:'طماطم',mins:5,body:['اصفرار الأوراق عرض مش مرض. ممكن سببه نقص نيتروجين أو حديد، أو ملوحة، أو ري زيادة، أو إصابة فيروسية.','بص على مكان الاصفرار: أوراق قديمة ولا جديدة؟ بين العروق ولا الورقة كلها؟ الإجابة بتقربك من السبب.','متعالجش قبل ما تشخص. صورة واضحة ووصف دقيق بيوفروا عليك تجارب غالية.']},
+{cat:'وقاية',title:'الوقاية أرخص من العلاج',desc:'نظافة الحقل، مصايد، وفحص دوري: خطوات بسيطة بتقلل المكافحة الكيماوية.',crop:'عام',mins:3,body:['شيل بقايا المحصول المصابة، ومتسيبش حشائش تستضيف الآفات جنب الزرع.','الفحص الدوري مرتين في الأسبوع بيخليك تلحق الإصابة وهي صغيرة.','المكافحة المتكاملة يعني تجمع بين الوقاية والميكانيكي والبيولوجي، والكيماوي آخر اختيار وبأقل تدخل.']},
+{cat:'محاصيل',title:'دليل سريع لزراعة الطماطم',desc:'من الشتلة للحصاد: أهم النقاط اللي بتفرق في إنتاج الطماطم وجودتها.',crop:'طماطم',mins:6,body:['الطماطم بتحب تربة جيدة الصرف وشمس كاملة. الشتلة القوية من البداية نص النجاح.','الري المنتظم من غير تغريق، والتسميد المتوازن، والمتابعة المستمرة للآفات والأمراض.','ضعف العقد وتساقط الأزهار غالبًا مرتبط بالحرارة أو التغذية أو الري — راجع الأسباب قبل الحلول.']}];
+const CROPS=[['🍅','الطماطم'],['🥒','الخيار'],['🫑','الفلفل'],['🥔','البطاطس'],['🍓','الفراولة'],['🍇','العنب'],['🥭','المانجو'],['🌾','القمح']];
+const PRODUCTS=[
+{cat:'مبيدات حشرية',name:'منتج مبيد حشري (نموذج)',ai:'المادة الفعالة: تُضاف من بيانات المنتج الرسمية',crops:'حسب الملصق',desc:'صفحة منتج نموذجية: البيانات الحقيقية تُضاف من ملصق المنتج المسجل.'},
+{cat:'مبيدات فطرية',name:'منتج مبيد فطري (نموذج)',ai:'المادة الفعالة: تُضاف من بيانات المنتج الرسمية',crops:'حسب الملصق',desc:'لأمراض فطرية محددة على محاصيل مسجلة — التفاصيل من الملصق.'},
+{cat:'مبيدات حشائش',name:'منتج مبيد حشائش (نموذج)',ai:'المادة الفعالة: تُضاف من بيانات المنتج الرسمية',crops:'حسب الملصق',desc:'مكافحة الحشائش قبل أو بعد الإنبات حسب تسجيل المنتج.'},
+{cat:'أسمدة',name:'سماد NPK متوازن (نموذج)',ai:'التركيبة: تُضاف من بيانات المنتج',crops:'محاصيل متعددة',desc:'تغذية أساسية متوازنة — البرنامج حسب المحصول والمرحلة.'},
+{cat:'منشطات',name:'منشط نمو (نموذج)',ai:'المكونات: تُضاف من بيانات المنتج',crops:'حسب الملصق',desc:'دعم النمو في مراحل الإجهاد — الاستخدام حسب التوصيات الرسمية.'},
+{cat:'منتجات وقائية',name:'منتج وقائي (نموذج)',ai:'المادة الفعالة: تُضاف من بيانات المنتج الرسمية',crops:'حسب الملصق',desc:'وقاية مبكرة قبل ظهور الإصابة — التوقيت من الملصق.'}];
+const PESTS=[
+{name:'المنّ',desc:'حشرات صغيرة بتتجمع على النموات الحديثة وتمتص العصارة، وبتفرز ندوة عسلية.',crops:'خضروات وفاكهة كتير'},
+{name:'الذبابة البيضاء',desc:'حشرة صغيرة بيضاء تحت الورقة، بتنقل فيروسات وبتضعف النبات.',crops:'طماطم وخيار وفلفل'},
+{name:'العنكبوت الأحمر (الأكاروس)',desc:'آفة دقيقة بتعمل تنقيط أصفر على الورقة وبتزيد في الحر والجفاف.',crops:'خضروات وفاكهة'},
+{name:'البياض الدقيقي',desc:'مرض فطري بيظهر كبقع بيضاء بودرية على الأوراق.',crops:'خيار وعنب وقرعيات'}];
+const MISTAKES=[
+{num:'#001',title:'الرش وقت الحر مش دايمًا فكرة كويسة',body:'الرش في عز الحر بيقلل كفاءة المبيد وممكن يجهد النبات. الصباح بدري أو قبل المغرب أفضل، مع الالتزام بتعليمات الملصق.'},
+{num:'#002',title:'تزود الجرعة عشان النتيجة تسرع',body:'الزيادة مش بتسرّع النتيجة، وبتزود البقايا والتكلفة والمقاومة. الجرعة الصح هي جرعة الملصق.'},
+{num:'#003',title:'تروي كل يوم بنفس الكمية',body:'احتياج النبات بيختلف حسب المرحلة والجو والتربة. افحص الرطوبة قبل ما تروي.'}];
+/* views */
+function openOv(html){$('#ovBox').innerHTML=html;$('#overlay').classList.add('open');$('#overlay').scrollTop=0;document.body.style.overflow='hidden';}
+function closeOv(){$('#overlay').classList.remove('open');document.body.style.overflow='';}
+window.openArticle=i=>{const a=ARTICLES[i];
+openOv(`<div class="tag" style="color:var(--lime);font-weight:800">${a.cat} · ${a.crop} · ${a.mins} دقائق قراءة</div><h2>${a.title}</h2>${a.body.map(p=>`<p>${p}</p>`).join('')}
+<div class="warn">⚠️ معلومة تعليمية عامة. قبل أي استخدام لمبيد، اقرأ ملصق المنتج والتزم بتسجيله في بلدك.</div>
+<p style="margin-top:20px"><a class="btn" href="https://wa.me/201067890109" target="_blank" rel="noopener">اسألنا على واتساب</a></p>`);};
+window.openProduct=i=>{const p=PRODUCTS[i];
+openOv(`<div class="tag" style="color:var(--lime);font-weight:800">${p.cat}</div><h2>${p.name}</h2><p>${p.desc}</p>
+<ul><li>${p.ai}</li><li>المحاصيل المستهدفة: ${p.crops}</li><li>طريقة الاستخدام والتوقيت: حسب ملصق المنتج الرسمي</li></ul>
+<div class="warn">☢ اقرأ ملصق المنتج دائمًا قبل الاستخدام. لا توجد جرعات أو أسعار معروضة هنا — البيانات تُضاف من المصدر الرسمي.</div>
+<p style="margin-top:20px"><a class="btn" href="https://wa.me/201067890109" target="_blank" rel="noopener">تواصل معنا</a></p>`);};
+window.openCrop=name=>{const rel=ARTICLES.map((a,i)=>[a,i]).filter(x=>x[0].crop===name||x[0].crop==='عام').slice(0,4);
+openOv(`<h2>دليل زراعة ${name}</h2><p>مشاكل شائعة: اصفرار الأوراق، الذبول، الحشرات، الأمراض، ضعف العقد. المحتوى التفصيلي لهذا المحصول بيتبني تدريجيًا من مصادر علمية موثوقة.</p>
+<h4 style="color:var(--lime);margin:18px 0 10px">محتوى مرتبط</h4>
+${rel.map(x=>`<p><a href="#" onclick="openArticle(${x[1]});return false" style="color:var(--lime);font-weight:800">${x[0].title}</a></p>`).join('')}`);};
+window.openPest=i=>{const p=PESTS[i];
+openOv(`<div class="tag" style="color:var(--lime);font-weight:800">دليل الآفات</div><h2>${p.name}</h2><p>${p.desc}</p>
+<ul><li>المحاصيل المتأثرة: ${p.crops}</li><li>الوقاية: فحص دوري، نظافة الحقل، وإزالة الأجزاء المصابة</li><li>المكافحة: حسب التوصيات الرسمية وملصقات المنتجات المسجلة</li></ul>
+<div class="warn">التشخيص الدقيق بيحتاج فحص العينة. ابعتلنا صورة واضحة على واتساب.</div>`);};
+function renderPlatform(){
+  /* discovery */
+  $('#discover').innerHTML=[['🩺','عندي مشكلة في المحصول','اصفرار، ذبول، بقع، حشرات… ساعدني أعرف المشكلة.','problem'],
+  ['🌱','عايز أعرف عن محصول','أدلة محاصيل ومشاكلها الشائعة والمحتوى المرتبط بيها.','crops'],
+  ['🧴','بدور على منتج','مبيدات وأسمدة ومنشطات — اعرف المنتج قبل ما تستخدمه.','products']]
+  .map(d=>`<div class="dcard reveal" onclick="discoverGo('${d[3]}')"><div class="ico">${d[0]}</div><h3>${d[1]}</h3><p>${d[2]}</p></div>`).join('');
+  /* content hub */
+  const cats=['الكل','مبيدات','آفات','ري','تسميد','محاصيل','وقاية','غلطة النهاردة'];
+  $('#filters').innerHTML=cats.map((c,i)=>`<button class="fchip${i===0?' on':''}" onclick="filterArts('${c}',this)">${c}</button>`).join('');
+  filterArts('الكل');
+  /* crops */
+  $('#crops').innerHTML=CROPS.map(c=>`<div class="crop" onclick="openCrop('${c[1]}')"><span class="ico">${c[0]}</span><b>${c[1]}</b></div>`).join('');
+  /* pests */
+  $('#pests').innerHTML=PESTS.map((p,i)=>`<div class="acard reveal" onclick="openPest(${i})"><div class="tag">آفات</div><h3>${p.name}</h3><p>${p.desc}</p><span class="go">اعرف أكتر</span></div>`).join('');
+  /* products */
+  const pcats=['الكل',...new Set(PRODUCTS.map(p=>p.cat))];
+  $('#pfilters').innerHTML=pcats.map((c,i)=>`<button class="fchip${i===0?' on':''}" onclick="filterProds('${c}',this)">${c}</button>`).join('');
+  filterProds('الكل');
+  /* mistakes */
+  $('#mistakes').innerHTML=MISTAKES.map(m=>`<div class="mistake reveal"><div class="num">غلطة النهاردة ${m.num}</div><h3 style="font-size:1.5rem;margin:10px 0">${m.title}</h3><p style="color:var(--muted);line-height:1.9">${m.body}</p></div>`).join('');
+  observe();
+}
+window.filterArts=(cat,btn)=>{if(btn){document.querySelectorAll('#filters .fchip').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+const list=ARTICLES.map((a,i)=>[a,i]).filter(x=>cat==='الكل'||x[0].cat===cat);
+$('#articles').innerHTML=list.length?list.map(x=>`<div class="acard" onclick="openArticle(${x[1]})"><div class="tag">${x[0].cat}</div><h3>${x[0].title}</h3><p>${x[0].desc}</p><div class="meta">${x[0].crop} · ${x[0].mins} دقائق قراءة</div><span class="go">اقرأ المزيد</span></div>`).join(''):'<p class="sub">لسه مفيش محتوى في التصنيف ده — بيتبني قريب.</p>';};
+window.filterProds=(cat,btn)=>{if(btn){document.querySelectorAll('#pfilters .fchip').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+const list=PRODUCTS.map((p,i)=>[p,i]).filter(x=>cat==='الكل'||x[0].cat===cat);
+$('#products').innerHTML=list.map(x=>`<div class="acard" onclick="openProduct(${x[1]})"><div class="tag">${x[0].cat}</div><h3>${x[0].name}</h3><p>${x[0].desc}</p><div class="meta">${x[0].ai}</div><span class="go">اعرف أكتر</span></div>`).join('');};
+window.discoverGo=k=>{const id={problem:'content',crops:'cropsSec',products:'productsSec'}[k];
+document.getElementById(id).scrollIntoView({behavior:'smooth'});};
+window.openSearch=()=>{openOv(`<h2>ابحث في مزرعتي</h2><input id="searchBar" placeholder="دور على محصول أو آفة أو مشكلة أو منتج…" oninput="doSearch(this.value)"><div class="sres" id="sres"></div>`);
+setTimeout(()=>$('#searchBar').focus(),50);};
+window.doSearch=q=>{q=q.trim();const box=$('#sres');if(!q){box.innerHTML='';return;}
+const hit=(s)=>s.includes(q);
+const arts=ARTICLES.map((a,i)=>[a,i]).filter(x=>hit(x[0].title+x[0].desc+x[0].cat));
+const crops=CROPS.filter(c=>hit(c[1]));
+const pests=PESTS.map((p,i)=>[p,i]).filter(x=>hit(x[0].name+x[0].desc));
+const prods=PRODUCTS.map((p,i)=>[p,i]).filter(x=>hit(x[0].name+x[0].cat));
+box.innerHTML=(arts.length?`<h4>محتوى</h4>`+arts.map(x=>`<a onclick="openArticle(${x[1]})">${x[0].title}</a>`).join(''):'')
++(crops.length?`<h4>محاصيل</h4>`+crops.map(c=>`<a onclick="openCrop('${c[1]}')">${c[0]} ${c[1]}</a>`).join(''):'')
++(pests.length?`<h4>آفات</h4>`+pests.map(x=>`<a onclick="openPest(${x[1]})">${x[0].name}</a>`).join(''):'')
++(prods.length?`<h4>منتجات</h4>`+prods.map(x=>`<a onclick="openProduct(${x[1]})">${x[0].name}</a>`).join(''):'')
+||'<p>مفيش نتائج. جرّب كلمة تانية أو اسألنا واتساب.</p>';};
+renderPlatform();
+
 </script>
 </body>
 </html>
