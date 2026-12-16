@@ -147,7 +147,7 @@ h2{font-size:clamp(38px,5.6vw,76px)}
 .about-txt p{color:var(--grey);font-size:clamp(17px,1.8vw,20px);line-height:1.75;margin-bottom:20px}
 .about-txt p b{color:#fff}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
-.tools span{font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px}
+.tools span{font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;display:inline-flex;align-items:center;gap:7px}.tools img{width:17px;height:17px;object-fit:contain;border-radius:4px}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr}.about-img{max-width:420px}}
 
 /* cta */
@@ -397,8 +397,8 @@ function render(){
 
   $('#ctaGiant').innerHTML=t.ctaGiant;
 }
-$('#tools').innerHTML=['Photoshop','Illustrator','Figma','Premiere Pro','CapCut','React','Next.js','Three.js','AI Tools','Automation']
- .map(x=>`<span>${x}</span>`).join('');
+$('#tools').innerHTML=[['Photoshop','photoshop'],['Illustrator','illustrator'],['Figma','figma'],['Premiere Pro','premiere'],['CapCut','capcut'],['React','react'],['Next.js','nextjs'],['Three.js','threejs'],['AI Tools','ai'],['Automation','automation']]
+ .map(x=>`<span><img src="assets/tools/${x[1]}.svg" alt="">${x[0]}</span>`).join('');
 render();
 requestAnimationFrame(()=>document.body.classList.add('loaded'));
 $('#langToggle').addEventListener('click',()=>{
