@@ -16,7 +16,7 @@ body.locked{overflow:hidden;height:100vh}
 #intro.done{opacity:0;visibility:hidden;pointer-events:none}
 .door{position:absolute;top:0;height:100%;width:50.5%;background:linear-gradient(180deg,#123043,#0a1e2e 60%,#081826);border:1px solid var(--line);transition:transform 1.6s cubic-bezier(.7,0,.2,1);transform-style:preserve-3d;overflow:hidden}
 .door::before{content:'';position:absolute;inset:14px;border:1px solid rgba(94,231,242,.25);border-radius:14px}
-.door::after{content:'';position:absolute;top:16%;height:30%;width:52%;left:24%;border-radius:50%/42%;border:6px solid #2b4a5e;background:linear-gradient(160deg,rgba(94,231,242,.35),rgba(20,184,196,.08));box-shadow:inset 0 0 40px rgba(94,231,242,.35)}
+.door::after{content:'';position:absolute;top:15%;height:min(34vw,300px);width:min(34vw,300px);left:50%;transform:translateX(-50%);border-radius:50%;border:6px solid #2b4a5e;background:linear-gradient(160deg,rgba(94,231,242,.35),rgba(20,184,196,.08));box-shadow:inset 0 0 40px rgba(94,231,242,.35)}
 #doorL{left:0;transform-origin:left center}
 #doorR{right:0;transform-origin:right center}
 #intro.open #doorL{transform:rotateY(102deg)}
@@ -76,7 +76,7 @@ footer a{color:var(--cyan);text-decoration:none;font-weight:800}
 .manifesto .w{opacity:.13;transition:opacity .25s}
 .manifesto .w.on{opacity:1}
 .manifesto .w.hl{color:var(--cyan)}
-html[dir=rtl] .kicker,html[dir=rtl] .card .tag,html[dir=rtl] .sign .sub{letter-spacing:0}
+html[dir=rtl] *{letter-spacing:0!important}
 html[dir=rtl] body{word-spacing:.02em}
 </style>
 </head>
@@ -124,7 +124,7 @@ html[dir=rtl] body{word-spacing:.02em}
 
 <script>
 const T={
-en:{dir:'ltr',langBtn:'العربية',enter:'Enter the room →',sign:'RADIOLOGY',
+en:{dir:'ltr',langBtn:'العربية',enter:'Enter the room →',sign:'RADIOLOGY · الأشعة',
 kicker:'RADIOLOGIST · ULTRASOUND & IMAGING',
 h1:'Dr. Youssef <span class="accent">Hosam</span>',
 lead:'Diagnostic radiology explained simply — ultrasound and medical imaging content that helps doctors and patients see clearly, literally.',
@@ -138,7 +138,7 @@ cards:[['ULTRASOUND','Ultrasound basics every doctor should know','A practical s
 ['COURSES','Private radiology & sonar courses','Hands-on training for doctors who want to master ultrasound.']],
 go:'Read →',foot:'Dr. Youssef Hosam — Radiology',
 mq:['Ultrasound','Diagnostic Imaging','Radiology','Sonar','Medical Education','Dr. Youssef Hosam']},
-ar:{dir:'rtl',langBtn:'English',enter:'ادخل الحجرة ←',sign:'الأشعة',
+ar:{dir:'rtl',langBtn:'English',enter:'ادخل الحجرة ←',sign:'RADIOLOGY · الأشعة',
 kicker:'أخصائي أشعة تشخيصية · سونار وتصوير طبي',
 h1:'د. يوسف <span class="accent">حسام</span>',
 lead:'بيشرح الأشعة التشخيصية والسونار بلغة بسيطة وواضحة، عشان الدكتور والمريض يفهموا الصورة صح وياخدوا القرار الصح.',
