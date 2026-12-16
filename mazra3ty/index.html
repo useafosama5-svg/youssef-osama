@@ -93,11 +93,69 @@ footer{text-align:center;color:var(--muted);padding:52px 20px;border-top:1px sol
 .btn{transition:transform .25s}.btn:hover{transform:scale(1.045)}
 @media(max-width:700px){#grow{height:290vh}.scene{width:92vw}}
 @media(prefers-reduced-motion:reduce){#grow{height:100svh}.marquee-track{transform:none!important}#particles{display:none}}
+/* ===== Phase 2 platform ===== */
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{color:var(--ink);text-decoration:none;font-weight:800;padding:9px 13px;border-radius:999px;font-size:.98rem}
+.nav-links a:hover{background:rgba(184,243,74,.12);color:var(--lime)}
+#burger{display:none;background:var(--green);color:#08130a;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
+#drawer{position:fixed;inset:0;z-index:95;background:rgba(7,17,12,.97);display:none;padding:90px 26px;overflow:auto}
+#drawer.open{display:block}
+#drawer a{display:block;color:var(--ink);text-decoration:none;font-size:1.5rem;font-weight:800;padding:13px 0;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.nav-links{display:none}#burger{display:block}}
+.chips-row{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+.fchip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px 19px;font:inherit;font-weight:800;cursor:pointer}
+.fchip.on{background:var(--green);color:#08130a;border-color:var(--green)}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;cursor:pointer;transition:transform .35s,border-color .35s;position:relative;overflow:hidden}
+.acard:hover{transform:translateY(-7px);border-color:var(--green)}
+.acard .tag{color:var(--lime);font-weight:800;font-size:.85rem}
+.acard h3{font-size:1.4rem;margin:9px 0;line-height:1.45}
+.acard p{color:var(--muted);line-height:1.8}
+.acard .meta{color:var(--muted);font-size:.88rem;margin-top:14px}
+.acard .go{display:inline-block;margin-top:16px;background:var(--green);color:#08130a;font-weight:800;border-radius:999px;padding:8px 20px}
+.discover{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.dcard{background:linear-gradient(160deg,#14301c,var(--panel));border:1px solid var(--line);border-radius:26px;padding:36px 28px;cursor:pointer;transition:transform .35s,border-color .35s}
+.dcard:hover{transform:translateY(-8px);border-color:var(--lime)}
+.dcard .ico{font-size:3rem}.dcard h3{font-size:1.6rem;margin:14px 0 8px}.dcard p{color:var(--muted);line-height:1.8}
+.crops{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
+.crop{min-width:168px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px 18px;text-align:center;cursor:pointer;transition:transform .35s,border-color .35s}
+.crop:hover{transform:translateY(-7px);border-color:var(--lime)}
+.crop .ico{font-size:3.2rem;display:block;transition:transform .35s}
+.crop:hover .ico{transform:scale(1.18) rotate(-5deg)}
+.crop b{font-size:1.25rem}
+#overlay{position:fixed;inset:0;z-index:96;background:rgba(4,10,6,.94);backdrop-filter:blur(8px);overflow:auto;display:none}
+#overlay.open{display:block}
+.ov-box{max-width:840px;margin:44px auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:38px clamp(22px,5vw,50px) 48px}
+.ov-box h2{margin:8px 0 16px}
+.ov-box p{color:#d7e6d2;line-height:2;font-size:1.07rem;margin-bottom:15px}
+.ov-box .warn{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.5);border-radius:16px;padding:16px 20px;color:#ffe9a8}
+.ov-box ul{margin:0 22px 16px;line-height:2;color:#d7e6d2}
+.closeBtn{position:sticky;top:16px;margin-inline-start:16px;background:var(--green);color:#08130a;border:0;border-radius:999px;padding:10px 24px;font:inherit;font-weight:800;cursor:pointer;z-index:2}
+#searchBar{width:100%;background:#0a1a10;border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:16px 24px;font:inherit;font-size:1.1rem;margin-bottom:26px}
+.sres h4{color:var(--lime);margin:20px 0 8px}
+.sres a{display:block;color:var(--ink);text-decoration:none;padding:11px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.sres a:hover{border-color:var(--green)}
+.mistake{background:linear-gradient(160deg,rgba(255,216,77,.14),var(--panel));border:1px solid rgba(255,216,77,.45);border-radius:26px;padding:36px 30px}
+.mistake .num{color:var(--sun);font-weight:800}
 </style>
 </head>
 <body>
 <div id="progress"></div>
-<nav><div class="logo">🌱 مزرعتي <span>Mazra3ty</span></div><button id="langBtn">English</button></nav>
+<nav><div class="logo">🌱 مزرعتي <span>Mazra3ty</span></div>
+<div class="nav-links">
+<a href="#content">المحتوى الزراعي</a><a href="#cropsSec">المحاصيل</a><a href="#pestsSec">الآفات</a>
+<a href="#productsSec">المنتجات</a><a href="#mistakeSec">غلطة النهاردة</a>
+<a href="#" onclick="openSearch();return false">🔍 بحث</a>
+</div>
+<div style="display:flex;gap:8px"><button id="burger" onclick="document.getElementById('drawer').classList.toggle('open')">☰</button>
+<button id="langBtn">English</button></div></nav>
+<div id="drawer">
+<a href="#content" onclick="this.parentNode.classList.remove('open')">المحتوى الزراعي</a>
+<a href="#cropsSec" onclick="this.parentNode.classList.remove('open')">المحاصيل</a>
+<a href="#pestsSec" onclick="this.parentNode.classList.remove('open')">الآفات</a>
+<a href="#productsSec" onclick="this.parentNode.classList.remove('open')">المنتجات</a>
+<a href="#mistakeSec" onclick="this.parentNode.classList.remove('open')">غلطة النهاردة</a>
+<a href="#" onclick="this.parentNode.classList.remove('open');openSearch();return false">🔍 بحث</a>
+</div>
 
 <div id="grow">
   <div class="sticky">
@@ -132,6 +190,40 @@ footer{text-align:center;color:var(--muted);padding:52px 20px;border-top:1px sol
   <div class="cards" id="cards"></div>
 </section>
 
+
+<section id="discoverSec">
+  <h2 class="reveal">مش عارف تبدأ منين؟</h2>
+  <p class="sub reveal">اختار اللي يناسبك، واحنا نوصلك للمعلومة الصح.</p>
+  <div class="discover" id="discover"></div>
+</section>
+<section id="content">
+  <h2 class="reveal">مركز المحتوى الزراعي</h2>
+  <p class="sub reveal">كل اللي تحتاجه عشان تفهم زراعتك أكتر — معلومات بسيطة وعملية من مصادر علمية موثوقة.</p>
+  <div class="chips-row" id="filters"></div>
+  <div class="cards" id="articles"></div>
+</section>
+<section id="mistakeSec">
+  <h2 class="reveal">غلطة النهاردة ⚠️</h2>
+  <p class="sub reveal">سلسلة أسبوعية: غلطة شائعة، ليه غلط، والصح إيه.</p>
+  <div class="cards" id="mistakes"></div>
+</section>
+<section id="cropsSec">
+  <h2 class="reveal">استكشف المحاصيل</h2>
+  <p class="sub reveal">دوس على المحصول عشان تشوف دليله والمحتوى المرتبط بيه.</p>
+  <div class="crops" id="crops"></div>
+</section>
+<section id="pestsSec">
+  <h2 class="reveal">دليل الآفات</h2>
+  <p class="sub reveal">اتعرف على الآفة قبل ما تكبر.</p>
+  <div class="cards" id="pests"></div>
+</section>
+<section id="productsSec">
+  <h2 class="reveal">المنتجات</h2>
+  <p class="sub reveal">اكتشف المنتجات واعرف استخدامها الصح — من غير أسعار أو جرعات مخترعة، البيانات من الملصق الرسمي.</p>
+  <div class="chips-row" id="pfilters"></div>
+  <div class="cards" id="products"></div>
+</section>
+<div id="overlay"><button class="closeBtn" onclick="closeOv()">✕ إغلاق</button><div class="ov-box" id="ovBox"></div></div>
 <section>
   <div class="cta reveal">
     <h2 data-i="ctaH"></h2>
